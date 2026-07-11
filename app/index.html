@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SAP CAP AI Maintenance Cockpit</title>
+  <style>
+    :root {
+      --sap-shell: #354a5f;
+      --sap-shell-dark: #233548;
+      --sap-blue: #0a6ed1;
+      --sap-blue-hover: #0854a0;
+      --sap-bg: #f7f7f7;
+      --sap-card: #ffffff;
+      --sap-border: #d9d9d9;
+      --sap-text: #1d2d3e;
+      --sap-muted: #5b6b7a;
+      --sap-green: #107e3e;
+      --sap-yellow: #e9730c;
+      --sap-red: #bb0000;
+      --sap-grey: #6a6d70;
+      --sap-light-blue: #eaf4ff;
+      --shadow: 0 0 0 1px rgba(0,0,0,.04), 0 0.625rem 1.875rem rgba(34,54,73,.12);
+      --radius: .75rem;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --font: "72", "72full", Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--sap-text);
+      background: var(--sap-bg);
+      font-size: 14px;
+    }
+
+    .shellbar {
+      height: 3rem;
+      background: linear-gradient(90deg, var(--sap-shell-dark), var(--sap-shell));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0 .875rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .sap-logo {
+      height: 1.75rem;
+      min-width: 3.25rem;
+      border-radius: .2rem;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      background: #fff;
+      color: var(--sap-blue);
+      clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+      padding-right: .45rem;
+    }
+    .shell-title { font-size: 1rem; font-weight: 700; white-space: nowrap; }
+    .shell-spacer { flex: 1; }
+    .shell-chip {
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      padding: .25rem .65rem;
+      color: rgba(255,255,255,.88);
+      font-size: .75rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 14.75rem minmax(0, 1fr);
+      min-height: calc(100vh - 3rem);
+    }
+    aside {
+      background: #fff;
+      border-right: 1px solid var(--sap-border);
+      padding: 1rem .75rem;
+      position: sticky;
+      top: 3rem;
+      align-self: start;
+      height: calc(100vh - 3rem);
+    }
+    .nav-title {
+      color: var(--sap-muted);
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 700;
+      margin: .5rem .75rem;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: .625rem;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--sap-text);
+      padding: .72rem .75rem;
+      text-align: left;
+      border-radius: .5rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .nav-item:hover { background: #f1f7ff; }
+    .nav-item.active { background: var(--sap-light-blue); color: var(--sap-blue); }
+    .nav-icon { width: 1.25rem; text-align: center; }
+
+    main { padding: 1.25rem; min-width: 0; }
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .page-header h1 { margin: 0; font-size: 1.625rem; font-weight: 700; }
+    .page-subtitle { color: var(--sap-muted); margin-top: .3rem; line-height: 1.45; max-width: 66rem; }
+    .toolbar { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+
+    button, select {
+      font: inherit;
+    }
+    .btn {
+      border: 1px solid var(--sap-blue);
+      color: var(--sap-blue);
+      background: #fff;
+      border-radius: .375rem;
+      padding: .45rem .75rem;
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 2.25rem;
+    }
+    .btn:hover { background: #edf6ff; }
+    .btn.primary { background: var(--sap-blue); color: #fff; }
+    .btn.primary:hover { background: var(--sap-blue-hover); }
+    .btn.negative { border-color: var(--sap-red); color: var(--sap-red); }
+    .btn.neutral { border-color: var(--sap-border); color: var(--sap-text); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(9rem, 1fr));
+      gap: .875rem;
+      margin-bottom: 1rem;
+    }
+    .card {
+      background: var(--sap-card);
+      border: 1px solid var(--sap-border);
+      border-radius: var(--radius);
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .kpi {
+      padding: 1rem;
+      min-height: 7rem;
+      border-left: .25rem solid var(--sap-blue);
+    }
+    .kpi.green { border-left-color: var(--sap-green); }
+    .kpi.yellow { border-left-color: var(--sap-yellow); }
+    .kpi.red { border-left-color: var(--sap-red); }
+    .kpi.grey { border-left-color: var(--sap-grey); }
+    .kpi-label { color: var(--sap-muted); font-weight: 700; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-value { font-size: 2rem; font-weight: 800; margin-top: .45rem; }
+    .kpi-foot { color: var(--sap-muted); margin-top: .25rem; font-size: .8rem; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(30rem, 1.35fr) minmax(23rem, .85fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .card-header {
+      padding: .875rem 1rem;
+      border-bottom: 1px solid var(--sap-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .card-title { font-weight: 800; font-size: 1rem; }
+    .card-subtitle { color: var(--sap-muted); font-size: .8rem; margin-top: .15rem; }
+    .card-body { padding: 1rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .875rem;
+    }
+    th, td {
+      border-bottom: 1px solid #ececec;
+      padding: .72rem .65rem;
+      vertical-align: middle;
+      text-align: left;
+    }
+    th {
+      background: #f5f6f7;
+      color: #435466;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      position: sticky;
+      top: 3rem;
+      z-index: 1;
+    }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: #f6faff; }
+    tr.selected { background: var(--sap-light-blue); }
+
+    .status, .priority, .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: .18rem .55rem;
+      font-weight: 800;
+      font-size: .75rem;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .status.New, .status.Open { background: #f5f6f7; color: var(--sap-grey); border-color: #d5dadd; }
+    .status.Classified, .status.InProgress, .status.Retried { background: #eaf4ff; color: var(--sap-blue); border-color: #b8d9f8; }
+    .status.OrderCreated, .status.Sent, .status.Done, .status.Completed { background: #e4f5e9; color: var(--sap-green); border-color: #aad7b8; }
+    .status.Failed, .status.Blocked { background: #ffebeb; color: var(--sap-red); border-color: #ffc4c4; }
+    .priority.Low { background: #edf8ef; color: var(--sap-green); }
+    .priority.Medium { background: #fff4df; color: var(--sap-yellow); }
+    .priority.High { background: #fff0e6; color: #c35500; }
+    .priority.Urgent { background: #ffebeb; color: var(--sap-red); }
+
+    .object-title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+    .object-title h2 { margin: 0; font-size: 1.25rem; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .field {
+      background: #f8f9fa;
+      border: 1px solid #ececec;
+      border-radius: .5rem;
+      padding: .7rem;
+      min-height: 4rem;
+    }
+    .field-label { color: var(--sap-muted); font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .field-value { margin-top: .3rem; font-weight: 700; line-height: 1.4; }
+    .full { grid-column: 1 / -1; }
+
+    .action-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+    .message-log {
+      display: grid;
+      gap: .5rem;
+      max-height: 15rem;
+      overflow: auto;
+    }
+    .message {
+      border-left: .25rem solid var(--sap-blue);
+      background: #f8fbff;
+      border-radius: .4rem;
+      padding: .65rem .75rem;
+      font-size: .85rem;
+      line-height: 1.45;
+    }
+    .message.ok { border-left-color: var(--sap-green); background: #f3faf5; }
+    .message.warn { border-left-color: var(--sap-yellow); background: #fff8ed; }
+    .message.err { border-left-color: var(--sap-red); background: #fff3f3; }
+    .message-time { color: var(--sap-muted); font-size: .72rem; margin-bottom: .15rem; }
+
+    .tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--sap-border); padding: 0 1rem; }
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: .75rem .8rem;
+      cursor: pointer;
+      color: var(--sap-muted);
+      font-weight: 800;
+      border-bottom: .188rem solid transparent;
+    }
+    .tab.active { color: var(--sap-blue); border-bottom-color: var(--sap-blue); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .usecases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .875rem; }
+    .usecase { padding: 1rem; }
+    .usecase h3 { margin: 0 0 .4rem; font-size: 1rem; }
+    .usecase p { margin: 0; color: var(--sap-muted); line-height: 1.45; }
+    .result-box {
+      margin-top: .75rem;
+      background: #f7f7f7;
+      border-radius: .5rem;
+      padding: .65rem;
+      font-size: .82rem;
+      line-height: 1.4;
+      border: 1px solid #ececec;
+    }
+    .code {
+      font-family: var(--mono);
+      background: #f2f2f2;
+      border-radius: .35rem;
+      padding: .12rem .35rem;
+      font-size: .8rem;
+    }
+
+    .split-list { display: grid; gap: .6rem; }
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      border: 1px solid #ececec;
+      border-radius: .55rem;
+      padding: .65rem .75rem;
+      background: #fff;
+    }
+    .mini-title { font-weight: 800; }
+    .mini-sub { color: var(--sap-muted); font-size: .8rem; margin-top: .1rem; }
+
+    .loading {
+      min-height: 9rem;
+      display: grid;
+      place-items: center;
+      color: var(--sap-muted);
+      font-weight: 700;
+    }
+    .toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 100;
+      display: grid;
+      gap: .5rem;
+      max-width: 28rem;
+    }
+    .toast .message { box-shadow: var(--shadow); background: #fff; }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--sap-border); display: flex; overflow-x: auto; }
+      .nav-title { display: none; }
+      .nav-item { white-space: nowrap; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content-grid, .usecases { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      main { padding: .75rem; }
+      .page-header { display: block; }
+      .toolbar { justify-content: flex-start; margin-top: .75rem; }
+      .kpis, .detail-grid, .action-stack { grid-template-columns: 1fr; }
+      .shell-chip { display: none; }
+      table { min-width: 54rem; }
+      .table-wrap { overflow: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shellbar">
+    <div class="sap-logo">SAP</div>
+    <div class="shell-title">AI Maintenance Cockpit</div>
+    <div class="shell-spacer"></div>
+    <div class="shell-chip">CAP · OData V4 · Fiori-style</div>
+    <div class="shell-chip" id="serverState">Checking service…</div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div class="nav-title">Launchpad</div>
+      <button class="nav-item active" data-jump="overview"><span class="nav-icon">▣</span> Overview</button>
+      <button class="nav-item" data-jump="worklist"><span class="nav-icon">☷</span> Notifications</button>
+      <button class="nav-item" data-jump="usecases"><span class="nav-icon">✦</span> Practical Use Cases</button>
+      <button class="nav-item" data-jump="monitoring"><span class="nav-icon">◉</span> Monitoring</button>
+      <button class="nav-item" data-jump="technical"><span class="nav-icon">⌘</span> Technical Proof</button>
+    </aside>
+
+    <main>
+      <section id="overview" class="page-header">
+        <div>
+          <h1>SAP PM Predictive Maintenance & AI Process Automation</h1>
+          <div class="page-subtitle">
+            A ready-to-show SAP-style cockpit for energy / industrial maintenance teams: equipment health,
+            SAP PM-like notifications, AI-assisted prioritization, human review, order creation and integration observability.
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn neutral" id="refreshBtn">Refresh</button>
+          <button class="btn negative" id="resetBtn">Reset demo data</button>
+          <button class="btn primary" id="runDemoBtn">Run guided demo</button>
+        </div>
+      </section>
+
+      <section class="kpis" aria-label="KPI Tiles">
+        <div class="card kpi"><div class="kpi-label">Equipments</div><div class="kpi-value" id="kpiEquipments">–</div><div class="kpi-foot">SAP PM technical assets</div></div>
+        <div class="card kpi yellow"><div class="kpi-label">Open Notifications</div><div class="kpi-value" id="kpiOpen">–</div><div class="kpi-foot">Planner workload</div></div>
+        <div class="card kpi red"><div class="kpi-label">High / Urgent Risk</div><div class="kpi-value" id="kpiHighRisk">–</div><div class="kpi-foot">Needs review</div></div>
+        <div class="card kpi green"><div class="kpi-label">Orders Created</div><div class="kpi-value" id="kpiOrders">–</div><div class="kpi-foot">Automation output</div></div>
+        <div class="card kpi grey"><div class="kpi-label">AI Observability</div><div class="kpi-value" id="kpiAi">–</div><div class="kpi-foot">Logged AI calls</div></div>
+      </section>
+
+      <section class="content-grid" id="worklist">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Maintenance Notification Worklist</div>
+              <div class="card-subtitle">SAP-style worklist with priority, risk and status</div>
+            </div>
+            <select id="statusFilter" class="btn neutral" style="width:auto; min-width: 12rem;">
+              <option value="all">All statuses</option>
+              <option value="New">New</option>
+              <option value="Classified">Classified</option>
+              <option value="OrderCreated">Order Created</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Notification</th>
+                  <th>Equipment</th>
+                  <th>Issue</th>
+                  <th>Status</th>
+                  <th>Priority</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="notificationRows"><tr><td colspan="6"><div class="loading">Loading notifications…</div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Object Page: Notification Detail</div>
+              <div class="card-subtitle">Select a row, then execute AI/process actions</div>
+            </div>
+          </div>
+          <div class="card-body" id="detailPane">
+            <div class="loading">Select a maintenance notification</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="usecases" style="margin-top:1rem;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Practical Business Use Cases & Demo Results</div>
+              <div class="card-subtitle">What a SAP user can understand in 2 minutes</div>
+            </div>
+          </div>
+          <div class="card-body usecases">
+            <div class="card usecase">
+              <h3>1. Prioritize SAP PM notifications</h3>
+              <p>Planner opens new notifications and lets the cockpit classify risk using issue text, equipment criticality and sensor signals.</p>
+              <div class="result-box"><b>Visible result:</b> status changes from <span class="code">New</span> to <span class="code">Classified</span>, priority/risk/category are filled and an AI observability record is created.</div>
+            </div>
+            <div class="card usecase">
+              <h3>2. Human review before execution</h3>
+              <p>AI recommendations are not blindly applied. A workflow task is created for planner or maintenance lead review.</p>
+              <div class="result-box"><b>Visible result:</b> recommendation record + workflow task with due date and assignee. This supports auditability and compliance.</div>
+            </div>
+            <div class="card usecase">
+              <h3>3. Create maintenance order</h3>
+              <p>After review, the cockpit creates a maintenance-order-like record and logs an integration event to a mock SAP PM target.</p>
+              <div class="result-box"><b>Visible result:</b> order count increases, notification status becomes <span class="code">OrderCreated</span>, integration monitor shows a sent event.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="monitoring" style="margin-top:1rem;" class="content-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Integration Monitor</div>
+              <div class="card-subtitle">Integration Suite / Event Mesh-style operational view</div>
+            </div>
+          </div>
+          <div class="card-body split-list" id="integrationList"><div class="loading">Loading integration events…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">AI Observability</div>
+              <div class="card-subtitle">Prompt, fallback, latency and token estimate records</div>
+            </div>
+          </div>
+          <div class="card-body split-list" id="aiList"><div class="loading">Loading AI requests…</div></div>
+        </div>
+      </section>
+
+      <section id="technical" style="margin-top:1rem;">
+        <div class="card">
+          <div class="tabs">
+            <button class="tab active" data-tab="architecture">Architecture</button>
+            <button class="tab" data-tab="odata">OData / CAP Proof</button>
+            <button class="tab" data-tab="log">Demo Log</button>
+          </div>
+          <div class="card-body tab-panel active" id="tab-architecture">
+            <div class="detail-grid">
+              <div class="field"><div class="field-label">Backend</div><div class="field-value">SAP CAP Node.js, SQLite, clean service layer</div></div>
+              <div class="field"><div class="field-label">API</div><div class="field-value">OData V4 entities and unbound actions</div></div>
+              <div class="field"><div class="field-label">SAP pattern</div><div class="field-value">BTP side-by-side extension for SAP PM / EAM scenarios</div></div>
+              <div class="field"><div class="field-label">AI pattern</div><div class="field-value">Mock GenAI service, fallback, human-in-the-loop and observability</div></div>
+              <div class="field full"><div class="field-label">Why practical</div><div class="field-value">A maintenance planner can see which asset is risky, why AI recommended action, whether a human reviewed it, and whether an integration event reached the target system.</div></div>
+            </div>
+          </div>
+          <div class="card-body tab-panel" id="tab-odata">
+            <div class="split-list">
+              <div class="mini-row"><div><div class="mini-title">Service Index</div><div class="mini-sub"><span class="code">/odata/v4/maintenance</span></div></div><a class="btn" href="/odata/v4/maintenance" target="_blank">Open</a></div>
+              <div class="mini-row"><div><div class="mini-title">Metadata</div><div class="mini-sub"><span class="code">/odata/v4/maintenance/$metadata</span></div></div><a class="btn" href="/odata/v4/maintenance/$metadata" target="_blank">Open</a></div>
+              <div class="mini-row"><div><div class="mini-title">Notifications</div><div class="mini-sub"><span class="code">/odata/v4/maintenance/MaintenanceNotifications</span></div></div><a class="btn" href="/odata/v4/maintenance/MaintenanceNotifications" target="_blank">Open</a></div>
+              <div class="mini-row"><div><div class="mini-title">AI Requests</div><div class="mini-sub"><span class="code">/odata/v4/maintenance/AiRequests</span></div></div><a class="btn" href="/odata/v4/maintenance/AiRequests" target="_blank">Open</a></div>
+            </div>
+          </div>
+          <div class="card-body tab-panel" id="tab-log">
+            <div class="message-log" id="demoLog"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BASE = '/odata/v4/maintenance'
+    const state = {
+      equipments: [], notifications: [], readings: [], orders: [], workflowTasks: [], integrations: [], ai: [], recommendations: [], selectedId: null
+    }
+
+    const $ = selector => document.querySelector(selector)
+    const $$ = selector => Array.from(document.querySelectorAll(selector))
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]))
+    }
+    function cls(value) { return escapeHtml(String(value || '')) }
+    function now() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }
+    function toast(text, type = 'ok') {
+      const node = document.createElement('div')
+      node.className = `message ${type}`
+      node.innerHTML = `<div class="message-time">${now()}</div>${escapeHtml(text)}`
+      $('#toast').appendChild(node)
+      setTimeout(() => node.remove(), 5200)
+      log(text, type)
+    }
+    function log(text, type = '') {
+      const container = $('#demoLog')
+      const node = document.createElement('div')
+      node.className = `message ${type}`
+      node.innerHTML = `<div class="message-time">${now()}</div>${escapeHtml(text)}`
+      container.prepend(node)
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(`${BASE}${path}`, {
+        headers: { accept: 'application/json', 'content-type': 'application/json' },
+        ...options,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      })
+      const text = await res.text()
+      let data = null
+      try { data = text ? JSON.parse(text) : null } catch { data = text }
+      if (!res.ok) throw new Error(data?.error?.message || text || `HTTP ${res.status}`)
+      return data
+    }
+    async function loadEntity(name) {
+      const data = await api(`/${name}`)
+      return data.value || []
+    }
+    async function refresh() {
+      $('#serverState').textContent = 'Loading…'
+      const [equipments, notifications, readings, orders, workflowTasks, integrations, ai, recommendations] = await Promise.all([
+        loadEntity('Equipments'), loadEntity('MaintenanceNotifications'), loadEntity('SensorReadings'), loadEntity('MaintenanceOrders'),
+        loadEntity('WorkflowTasks'), loadEntity('IntegrationEvents'), loadEntity('AiRequests'), loadEntity('Recommendations')
+      ])
+      Object.assign(state, { equipments, notifications, readings, orders, workflowTasks, integrations, ai, recommendations })
+      if (!state.selectedId && notifications[0]) state.selectedId = notifications[0].ID
+      $('#serverState').textContent = 'Service online'
+      render()
+    }
+
+    function equipmentById(id) { return state.equipments.find(e => e.ID === id) || {} }
+    function selectedNotification() { return state.notifications.find(n => n.ID === state.selectedId) || state.notifications[0] }
+    function latestReading(equipmentId) {
+      return state.readings.filter(r => r.equipment_ID === equipmentId).sort((a,b) => String(b.timestamp).localeCompare(String(a.timestamp)))[0]
+    }
+
+    function render() {
+      renderKpis(); renderWorklist(); renderDetail(); renderMonitoring()
+    }
+    function renderKpis() {
+      const open = state.notifications.filter(n => n.status !== 'Closed').length
+      const high = state.notifications.filter(n => ['High', 'Urgent'].includes(n.priority) || Number(n.riskScore || 0) >= 70).length
+      $('#kpiEquipments').textContent = state.equipments.length
+      $('#kpiOpen').textContent = open
+      $('#kpiHighRisk').textContent = high
+      $('#kpiOrders').textContent = state.orders.length
+      $('#kpiAi').textContent = state.ai.length
+    }
+    function renderWorklist() {
+      const filter = $('#statusFilter').value
+      const rows = state.notifications
+        .filter(n => filter === 'all' || n.status === filter)
+        .map(n => {
+          const eq = equipmentById(n.equipment_ID)
+          return `<tr class="clickable ${n.ID === state.selectedId ? 'selected' : ''}" data-id="${n.ID}">
+            <td><b>${escapeHtml(n.notificationNo)}</b></td>
+            <td>${escapeHtml(eq.equipmentNo || '—')}<div class="mini-sub">${escapeHtml(eq.name || '')}</div></td>
+            <td>${escapeHtml(n.shortText)}</td>
+            <td><span class="status ${cls(n.status)}">${escapeHtml(n.status)}</span></td>
+            <td><span class="priority ${cls(n.priority)}">${escapeHtml(n.priority || 'Medium')}</span></td>
+            <td><b>${Number(n.riskScore || 0)}</b></td>
+          </tr>`
+        }).join('')
+      $('#notificationRows').innerHTML = rows || '<tr><td colspan="6"><div class="loading">No notifications for this filter</div></td></tr>'
+      $$('#notificationRows tr[data-id]').forEach(row => row.addEventListener('click', () => { state.selectedId = row.dataset.id; render() }))
+    }
+    function renderDetail() {
+      const n = selectedNotification()
+      if (!n) { $('#detailPane').innerHTML = '<div class="loading">No notification data</div>'; return }
+      const eq = equipmentById(n.equipment_ID)
+      const reading = latestReading(n.equipment_ID)
+      const recs = state.recommendations.filter(r => r.notification_ID === n.ID)
+      const tasks = state.workflowTasks.filter(t => t.notification_ID === n.ID)
+      $('#detailPane').innerHTML = `
+        <div class="object-title">
+          <div><h2>${escapeHtml(n.notificationNo)}</h2><div class="mini-sub">${escapeHtml(n.shortText)}</div></div>
+          <span class="status ${cls(n.status)}">${escapeHtml(n.status)}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="field"><div class="field-label">Equipment</div><div class="field-value">${escapeHtml(eq.equipmentNo)} · ${escapeHtml(eq.name)}</div></div>
+          <div class="field"><div class="field-label">Criticality</div><div class="field-value">${escapeHtml(eq.criticality || '—')}</div></div>
+          <div class="field"><div class="field-label">AI Category</div><div class="field-value">${escapeHtml(n.aiCategory || 'Not classified yet')}</div></div>
+          <div class="field"><div class="field-label">Priority / Risk</div><div class="field-value"><span class="priority ${cls(n.priority)}">${escapeHtml(n.priority || 'Medium')}</span> · ${Number(n.riskScore || 0)} / 100</div></div>
+          <div class="field"><div class="field-label">Latest Sensors</div><div class="field-value">Temp ${reading?.temperatureC ?? '—'} °C · Vib ${reading?.vibrationMmS ?? '—'} mm/s · Pressure ${reading?.pressureBar ?? '—'} bar</div></div>
+          <div class="field"><div class="field-label">Workflow</div><div class="field-value">${tasks.length} task(s), ${recs.length} recommendation(s)</div></div>
+          <div class="field full"><div class="field-label">AI Recommendation</div><div class="field-value">${escapeHtml(n.aiRecommendation || 'Run “Classify” and “Generate Recommendation” to create an auditable recommendation.')}</div></div>
+        </div>
+        <div class="action-stack">
+          <button class="btn primary" id="classifyBtn">Classify notification</button>
+          <button class="btn" id="recommendBtn">Generate recommendation</button>
+          <button class="btn" id="healthBtn">Equipment health summary</button>
+          <button class="btn neutral" id="orderBtn">Create maintenance order</button>
+        </div>
+      `
+      $('#classifyBtn').onclick = () => runAction('classifyNotification', { notificationId: n.ID }, 'Notification classified. Risk/priority/category updated.')
+      $('#recommendBtn').onclick = () => runAction('generateMaintenanceRecommendation', { notificationId: n.ID }, 'Recommendation + human-review workflow task created.')
+      $('#orderBtn').onclick = () => runAction('createMaintenanceOrder', { notificationId: n.ID }, 'Maintenance order created and integration event sent.')
+      $('#healthBtn').onclick = async () => {
+        try {
+          const summary = await api('/getEquipmentHealthSummary', { method: 'POST', body: { equipmentId: n.equipment_ID } })
+          toast(`Health summary: ${summary.equipmentNo} score ${summary.healthScore}/100 (${summary.riskLevel}). ${summary.recommendation}`, summary.riskLevel === 'Critical' ? 'warn' : 'ok')
+        } catch (e) { toast(`Health summary failed: ${e.message}`, 'err') }
+      }
+    }
+    function renderMonitoring() {
+      $('#integrationList').innerHTML = state.integrations.slice().reverse().slice(0, 8).map(ev => `
+        <div class="mini-row">
+          <div><div class="mini-title">${escapeHtml(ev.sourceSystem)} → ${escapeHtml(ev.targetSystem)}</div><div class="mini-sub">${escapeHtml(ev.payloadType)} · ${escapeHtml(ev.businessObject)} ${ev.lastError ? '· ' + escapeHtml(ev.lastError) : ''}</div></div>
+          <span class="status ${cls(ev.status)}">${escapeHtml(ev.status)}</span>
+        </div>`).join('') || '<div class="loading">No integration events</div>'
+      $('#aiList').innerHTML = state.ai.slice().reverse().slice(0, 8).map(a => `
+        <div class="mini-row">
+          <div><div class="mini-title">${escapeHtml(a.useCase)}</div><div class="mini-sub">${escapeHtml(a.businessObject)} · ${a.latencyMs || 0} ms · ~${a.tokenEstimate || 0} tokens · fallback ${a.fallbackUsed ? 'yes' : 'no'}</div></div>
+          <span class="status ${cls(a.status)}">${escapeHtml(a.status)}</span>
+        </div>`).join('') || '<div class="loading">No AI requests yet</div>'
+    }
+
+    async function runAction(action, body, successText) {
+      try {
+        await api(`/${action}`, { method: 'POST', body })
+        toast(successText, 'ok')
+        await refresh()
+      } catch (e) { toast(`${action} failed: ${e.message}`, 'err') }
+    }
+    async function runGuidedDemo() {
+      const n = selectedNotification()
+      if (!n) return toast('No notification selected', 'err')
+      toast(`Guided demo started for ${n.notificationNo}`, 'warn')
+      await runAction('classifyNotification', { notificationId: n.ID }, 'Step 1/3: AI classification completed.')
+      await runAction('generateMaintenanceRecommendation', { notificationId: n.ID }, 'Step 2/3: Recommendation and human-review task created.')
+      await runAction('createMaintenanceOrder', { notificationId: n.ID }, 'Step 3/3: Maintenance order created and integration event logged.')
+      toast('Guided demo finished: KPI tiles, worklist, AI observability and integration monitor updated.', 'ok')
+    }
+
+    async function resetDemoData() {
+      if (!confirm('Reset generated demo data? Notifications will return to New and generated orders/tasks/AI logs will be cleared.')) return
+      try {
+        const result = await api('/resetDemoData', { method: 'POST', body: {} })
+        state.selectedId = null
+        toast(result.value || result || 'Demo data reset.', 'warn')
+        await refresh()
+      } catch (e) { toast(`Reset failed: ${e.message}`, 'err') }
+    }
+
+    $('#refreshBtn').onclick = () => refresh().then(() => toast('Dashboard refreshed', 'ok')).catch(e => toast(e.message, 'err'))
+    $('#resetBtn').onclick = () => resetDemoData()
+    $('#runDemoBtn').onclick = () => runGuidedDemo().catch(e => toast(e.message, 'err'))
+    $('#statusFilter').onchange = renderWorklist
+    $$('.nav-item').forEach(btn => btn.onclick = () => {
+      $$('.nav-item').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      document.getElementById(btn.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+    $$('.tab').forEach(btn => btn.onclick = () => {
+      $$('.tab').forEach(b => b.classList.remove('active'))
+      $$('.tab-panel').forEach(p => p.classList.remove('active'))
+      btn.classList.add('active')
+      $(`#tab-${btn.dataset.tab}`).classList.add('active')
+    })
+
+    log('Dashboard loaded. Select a notification and run AI/process actions.', 'ok')
+    refresh().catch(e => { $('#serverState').textContent = 'Service error'; toast(`Could not load OData service: ${e.message}`, 'err') })
+  </script>
+</body>
+</html>

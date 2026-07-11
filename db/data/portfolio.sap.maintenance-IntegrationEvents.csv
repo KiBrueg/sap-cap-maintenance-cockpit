@@ -1,0 +1,4 @@
+ID;sourceSystem;targetSystem;payloadType;businessObject;status;retryCount;lastError
+50000000-0000-0000-0000-000000000001;IoT Gateway;SAP PM Mock;SensorReading;EQ-WT-1001;Received;0;
+50000000-0000-0000-0000-000000000002;SAP PM Mock;Technician App;MaintenanceNotification;MN-1000001;Failed;1;Timeout while pushing notification to mobile technician queue
+50000000-0000-0000-0000-000000000003;AI Service Mock;SAP PM Mock;Recommendation;MN-1000003;Sent;0;

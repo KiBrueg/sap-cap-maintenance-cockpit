@@ -1,0 +1,4 @@
+ID;notificationNo;equipment_ID;shortText;description;status;priority;aiCategory;riskScore;aiRecommendation
+40000000-0000-0000-0000-000000000001;MN-1000001;20000000-0000-0000-0000-000000000001;Unusual vibration and heat;Technician reported abnormal bearing noise, high vibration and rising nacelle temperature.;New;Medium;;0;
+40000000-0000-0000-0000-000000000002;MN-1000002;20000000-0000-0000-0000-000000000002;Pump pressure fluctuation;Cooling pump pressure fluctuates during peak load. No immediate outage.;New;Medium;;0;
+40000000-0000-0000-0000-000000000003;MN-1000003;20000000-0000-0000-0000-000000000003;Transformer temperature warning;Transformer shows elevated temperature and oil pressure warning in monitoring system.;New;Medium;;0;

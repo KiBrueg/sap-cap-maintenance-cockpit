@@ -1,0 +1,31 @@
+{
+  "name": "sap-cap-ai-maintenance-cockpit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SAP-oriented portfolio demo: CAP/OData predictive maintenance cockpit with AI recommendations, workflow and observability.",
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "deploy": "cds deploy --to sqlite",
+    "smoke": "node test/smoke.js"
+  },
+  "dependencies": {
+    "@cap-js/sqlite": "^3.0.2",
+    "@sap/cds": "^10.0.3",
+    "@sap/cds-fiori": "^2.3.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^10.0.4"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": "db.sqlite"
+        }
+      }
+    }
+  }
+}
